@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0E2238">
+<title>Miami 2026 · Controle de Gastos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E2238;
+    --bg-elev:#15324C;
+    --bg-elev-2:#1C3D59;
+    --hairline:#27486A;
+    --text:#F7F2E7;
+    --text-dim:#9FB3C8;
+    --text-faint:#6E869E;
+    --coral:#FF6F59;
+    --gold:#F2C14E;
+    --mint:#6FE7DD;
+    --pink:#FF6FA0;
+    --lilac:#B892FF;
+    --tan:#F2A65A;
+    --positive:#7FE3A8;
+    --negative:#FF6F59;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --safe-top:env(safe-area-inset-top, 0px);
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:#070F1A;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+  }
+  .app{
+    width:100%;
+    max-width:440px;
+    min-height:100vh;
+    background:linear-gradient(180deg, var(--bg) 0%, #0A1B2E 100%);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0;}
+  .num{font-family:'Space Grotesk',sans-serif; font-variant-numeric:tabular-nums;}
+  button{font-family:inherit; border:none; background:none; color:inherit; cursor:pointer;}
+  input{font-family:inherit;}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    padding:calc(var(--safe-top) + 14px) 20px 10px;
+    display:flex; align-items:flex-start; justify-content:space-between;
+    position:sticky; top:0; z-index:30;
+    background:linear-gradient(180deg, var(--bg) 75%, rgba(14,34,56,0));
+  }
+  .brand-kicker{
+    font-size:11px; letter-spacing:.14em; font-weight:600; color:var(--gold);
+    text-transform:uppercase;
+  }
+  .topbar h1{font-size:21px; font-weight:700; margin-top:3px;}
+  .icon-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--bg-elev); border:1px solid var(--hairline);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); flex-shrink:0; margin-top:2px;
+  }
+  .icon-btn svg{width:18px; height:18px;}
+
+  /* ---------- Hoje strip ---------- */
+  .hoje-strip{
+    position:sticky; top:64px; z-index:25;
+    background:var(--bg);
+    padding:2px 0 12px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .hoje-strip-inner{padding:0 16px; display:flex; align-items:center; gap:10px;}
+  .hoje-tag{font-size:11px; color:var(--text-faint); font-weight:600; white-space:nowrap; letter-spacing:.04em;}
+  .pills{display:flex; gap:6px; overflow-x:auto; padding:2px 0 4px; scrollbar-width:none;}
+  .pills::-webkit-scrollbar{display:none;}
+  .pill{
+    flex-shrink:0; min-width:42px; padding:6px 8px; border-radius:12px;
+    background:var(--bg-elev); border:1px solid var(--hairline);
+    text-align:center; line-height:1.15;
+  }
+  .pill .pd{font-size:9px; color:var(--text-faint); font-weight:600; letter-spacing:.05em;}
+  .pill .pn{font-size:14px; font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .pill.active{background:var(--gold); border-color:var(--gold);}
+  .pill.active .pd, .pill.active .pn{color:#1A1304;}
+  .pill.tag-jogo:not(.active){border-color:rgba(242,193,78,.5);}
+  .pill.tag-outlet:not(.active){border-color:rgba(184,146,255,.45);}
+
+  /* ---------- Main / tabs ---------- */
+  main{flex:1; padding:18px 16px 14px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* Hero ring */
+  .hero{display:flex; flex-direction:column; align-items:center; padding:6px 0 18px;}
+  .ring-wrap{position:relative; width:188px; height:188px;}
+  .ring-wrap svg{width:100%; height:100%;}
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+  }
+  .ring-center .amt{font-size:30px; font-weight:700; letter-spacing:-.01em;}
+  .ring-center .lbl{font-size:11px; color:var(--text-dim); margin-top:2px; max-width:120px;}
+  .hero-sub{margin-top:14px; font-size:12.5px; color:var(--text-dim); text-align:center; line-height:1.5;}
+  .hero-sub b{color:var(--text); font-weight:600;}
+
+  /* Section title */
+  .section-title{
+    font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--text-faint);
+    text-transform:uppercase; margin:22px 2px 10px;
+  }
+
+  /* Category card */
+  .cat-card{
+    background:var(--bg-elev); border:1px solid var(--hairline);
+    border-radius:var(--radius-md); padding:14px 16px; margin-bottom:10px;
+  }
+  .cat-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;}
+  .cat-name{display:flex; align-items:center; gap:8px; font-weight:600; font-size:14.5px;}
+  .dot{width:9px; height:9px; border-radius:50%; flex-shrink:0;}
+  .cat-frac{font-size:12.5px; color:var(--text-dim); font-family:'Space Grotesk',sans-serif;}
+  .bar-track{height:7px; border-radius:5px; background:var(--bg-elev-2); overflow:hidden; margin-bottom:11px;}
+  .bar-fill{height:100%; border-radius:5px;}
+  .cat-stats{display:flex; gap:8px;}
+  .cat-stat{flex:1; text-align:center; padding:7px 4px; background:var(--bg-elev-2); border-radius:var(--radius-sm);}
+  .cat-stat .v{font-size:14.5px; font-weight:700;}
+  .cat-stat .k{font-size:9.5px; color:var(--text-faint); margin-top:2px; text-transform:uppercase; letter-spacing:.03em;}
+  .over-flag{font-size:10.5px; color:var(--negative); font-weight:600; margin-top:6px;}
+
+  /* Notes link card */
+  .mini-note{
+    background:var(--bg-elev); border:1px dashed var(--hairline); border-radius:var(--radius-md);
+    padding:13px 14px; margin-top:18px; font-size:12.5px; color:var(--text-dim); line-height:1.55;
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .mini-note svg{width:16px; height:16px; flex-shrink:0; margin-top:2px; color:var(--gold);}
+
+  /* Day cards */
+  .day-card{
+    background:var(--bg-elev); border:1px solid var(--hairline); border-radius:var(--radius-md);
+    margin-bottom:10px; overflow:hidden;
+  }
+  .day-card.is-today{border-color:var(--gold); box-shadow:0 0 0 1px rgba(242,193,78,.25);}
+  .day-head{
+    display:flex; align-items:center; gap:11px; padding:13px 14px; cursor:pointer;
+  }
+  .day-date{
+    width:44px; flex-shrink:0; text-align:center; background:var(--bg-elev-2); border-radius:10px; padding:6px 0;
+  }
+  .day-date .dn{font-size:16px; font-weight:700; font-family:'Space Grotesk',sans-serif; line-height:1;}
+  .day-date .dw{font-size:9px; color:var(--text-faint); font-weight:600; letter-spacing:.04em; margin-top:2px;}
+  .day-info{flex:1; min-width:0;}
+  .day-note{font-size:13px; font-weight:600; line-height:1.3;}
+  .day-tag{font-size:10.5px; margin-top:3px; font-weight:600;}
+  .day-tag.jogo{color:var(--gold);}
+  .day-tag.outlet{color:var(--lilac);}
+  .day-tail{text-align:right; flex-shrink:0;}
+  .day-tail .tot{font-size:14px; font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .day-tail .diff{font-size:10.5px; font-weight:600; margin-top:2px;}
+  .chev{width:16px; height:16px; color:var(--text-faint); flex-shrink:0; transition:transform .2s;}
+  .day-card.expanded .chev{transform:rotate(180deg);}
+  .day-body{display:none; padding:0 14px 14px;}
+  .day-card.expanded .day-body{display:block;}
+  .input-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 0; border-top:1px solid var(--hairline);
+  }
+  .input-row:first-of-type{border-top:1px solid var(--hairline); margin-top:4px;}
+  .input-label{display:flex; align-items:center; gap:8px; font-size:13px; min-width:0;}
+  .input-label .plan-hint{font-size:10.5px; color:var(--text-faint); display:block; margin-top:1px;}
+  .amt-input{
+    width:92px; text-align:right; background:var(--bg-elev-2); border:1px solid var(--hairline);
+    border-radius:9px; color:var(--text); font-size:16px; font-weight:600; padding:8px 9px;
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .amt-input:focus{outline:none; border-color:var(--gold);}
+  .day-footer{
+    margin-top:10px; padding-top:10px; border-top:1px solid var(--hairline);
+    display:flex; justify-content:space-between; font-size:12px; color:var(--text-dim);
+  }
+  .day-footer b{color:var(--text);}
+
+  /* Tab bar */
+  .tabbar{
+    position:sticky; bottom:0; z-index:30;
+    display:flex; padding:8px 14px calc(8px + var(--safe-bottom));
+    background:rgba(10,27,46,.92); backdrop-filter:blur(14px);
+    border-top:1px solid var(--hairline);
+  }
+  .tab-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:6px 0; color:var(--text-faint); font-size:11px; font-weight:600;
+  }
+  .tab-btn svg{width:21px; height:21px;}
+  .tab-btn.active{color:var(--gold);}
+
+  /* Modal */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(5,12,20,.66); z-index:50;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .modal-backdrop.show{display:flex;}
+  .modal-sheet{
+    width:100%; max-width:440px; max-height:82vh; overflow-y:auto;
+    background:var(--bg-elev); border-radius:22px 22px 0 0;
+    padding:20px 20px calc(20px + var(--safe-bottom));
+    animation:slideUp .25s ease-out;
+  }
+  @keyframes slideUp{from{transform:translateY(24px); opacity:.4;} to{transform:translateY(0); opacity:1;}}
+  .modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .modal-head h2{font-size:17px;}
+  .modal-sheet p{font-size:13px; line-height:1.65; color:var(--text-dim); margin:0 0 14px;}
+  .modal-sheet p b{color:var(--text);}
+  .modal-sheet h3{font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--gold); margin:18px 0 8px;}
+
+  /* Toast */
+  .toast{
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--bg-elev-2); border:1px solid var(--hairline); color:var(--text);
+    padding:9px 16px; border-radius:20px; font-size:12.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:60;
+    display:flex; align-items:center; gap:6px;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast.err{border-color:var(--negative); color:var(--negative);}
+  .toast.ok{border-color:var(--positive); color:var(--positive);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker">Miami · Copa 2026</div>
+      <h1>Controle de Gastos</h1>
+    </div>
+    <button class="icon-btn" id="infoBtn" aria-label="Notas e dicas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.7" r="0.9" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </header>
+
+  <div class="hoje-strip">
+    <div class="hoje-strip-inner">
+      <span class="hoje-tag">HOJE</span>
+      <div class="pills" id="hojePills"></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="view active" id="view-resumo">
+      <div class="hero">
+        <div class="ring-wrap">
+          <svg id="heroRing" viewBox="0 0 120 120"></svg>
+          <div class="ring-center">
+            <div class="amt num" id="heroAmt">$0</div>
+            <div class="lbl">restantes para o dia a dia</div>
+          </div>
+        </div>
+        <div class="hero-sub" id="heroSub"></div>
+      </div>
+
+      <div class="section-title">Por categoria</div>
+      <div id="catList"></div>
+
+      <div class="mini-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.7" r="0.9" fill="currentColor" stroke="none"/></svg>
+        <span>Toque no <b>i</b> no topo para ver as notas sobre o ingresso do jogo e dicas de economia. A reserva de emergência de $150 fica de fora desses cálculos.</span>
+      </div>
+    </section>
+
+    <section class="view" id="view-dias">
+      <div class="section-title">Dia a dia</div>
+      <div id="dayList"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="resumo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Resumo
+    </button>
+    <button class="tab-btn" data-tab="dias">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+      Dias
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2>Notas e dicas</h2>
+        <button class="icon-btn" id="closeModal" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+        </button>
+      </div>
+      <h3>Ingresso Brasil x Escócia</h3>
+      <p>Jogo de altíssima demanda (fase de grupos da Copa do Mundo 2026, 24/06 no Hard Rock Stadium). Na época da pesquisa, os ingressos mais baratos em plataformas de revenda giravam entre <b>$1.100 e $1.400</b>. Esta planilha reserva <b>$1.300</b> — dentro do seu limite — mas vale checar o app oficial da FIFA todo dia, pois aparecem ingressos mais baratos quando outros torcedores repassam os seus.</p>
+      <p>Compre apenas pelo app oficial da FIFA ou plataformas com garantia (StubHub, Vivid Seats, SeatGeek). Evite revendedores informais — todo ingresso é digital e vinculado ao seu FIFA ID.</p>
+      <h3>Sobre o orçamento</h3>
+      <p>A maior parte do dinheiro do dia a dia foi para <b>festas e bebidas</b>, como você pediu, mas distribuída para não faltar grana nos últimos dias.</p>
+      <p>Existe uma <b>reserva de emergência de $150</b> separada do resto — só deve entrar se algo sair do planejado.</p>
+      <p>Como você não vai gastar em restaurante, o maior risco é a bebida em bares/baladas (drinks fora costumam custar $12–20 cada em Miami) — comprar no mercado antes rende mais nas festas.</p>
+      <h3>Como usar</h3>
+      <p>Toque em um dia na aba <b>Dias</b> para abrir e registrar o que gastou em cada categoria. Marque o dia atual na faixa <b>HOJE</b> no topo — isso recalcula tudo na aba <b>Resumo</b> automaticamente. Seus dados ficam salvos neste dispositivo.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Dados da viagem ---------------- */
+  var TRIP_DAYS = [
+    {date:'2026-06-19', dw:'SEX', note:'Chegada em Miami', tag:null, plan:{transporte:30, fastfood:0, festas:100, outlet:0, ingresso:0}},
+    {date:'2026-06-20', dw:'SÁB', note:'Dia de praia / descanso', tag:null, plan:{transporte:15, fastfood:0, festas:150, outlet:0, ingresso:0}},
+    {date:'2026-06-21', dw:'DOM', note:'Praia + bebidas em casa', tag:null, plan:{transporte:20, fastfood:0, festas:150, outlet:0, ingresso:0}},
+    {date:'2026-06-22', dw:'SEG', note:'Passeio + happy hour', tag:null, plan:{transporte:20, fastfood:15, festas:120, outlet:0, ingresso:0}},
+    {date:'2026-06-23', dw:'TER', note:'Dia de outlet (compras)', tag:'outlet', plan:{transporte:20, fastfood:15, festas:80, outlet:700, ingresso:0}},
+    {date:'2026-06-24', dw:'QUA', note:'Brasil x Escócia · Hard Rock Stadium', tag:'jogo', plan:{transporte:25, fastfood:15, festas:60, outlet:0, ingresso:1300}},
+    {date:'2026-06-25', dw:'QUI', note:'Recuperação + saída à noite', tag:null, plan:{transporte:15, fastfood:15, festas:180, outlet:0, ingresso:0}},
+    {date:'2026-06-26', dw:'SEX', note:'Última noite de festa', tag:null, plan:{transporte:20, fastfood:0, festas:250, outlet:0, ingresso:0}},
+    {date:'2026-06-27', dw:'SÁB', note:'Despedida + embarque', tag:null, plan:{transporte:15, fastfood:0, festas:170, outlet:0, ingresso:0}}
+  ];
+
+  var CATEGORIES = [
+    {key:'transporte', label:'Transporte',       color:'var(--mint)'},
+    {key:'fastfood',   label:'Fast food',        color:'var(--tan)'},
+    {key:'festas',     label:'Festas e bebidas', color:'var(--pink)'},
+    {key:'outlet',     label:'Outlet',           color:'var(--lilac)'},
+    {key:'ingresso',   label:'Ingresso do jogo',  color:'var(--gold)'}
+  ];
+
+  var CARTAO = 2850, DINHEIRO = 800, RESERVA = 150;
+  var TOTAL_RECURSOS = CARTAO + DINHEIRO;
+  var DISPONIVEL_DIA_A_DIA = TOTAL_RECURSOS - RESERVA;
+
+  var STORAGE_KEY = 'miami-2026-trip-budget';
+
+  /* ---------------- Estado ---------------- */
+  var state = {
+    hoje: '2026-06-18',
+    gastos: {},          // { 'YYYY-MM-DD': { transporte:0, fastfood:0, ... } }
+    activeTab: 'resumo',
+    expanded: {}         // { 'YYYY-MM-DD': true }
+  };
+  state.expanded[TRIP_DAYS[0].date] = false;
+
+  function getGasto(date, key){
+    return (state.gastos[date] && state.gastos[date][key]) || 0;
+  }
+  function setGasto(date, key, val){
+    if(!state.gastos[date]) state.gastos[date] = {};
+    state.gastos[date][key] = val;
+  }
+
+  /* ---------------- Cálculos ---------------- */
+  function catPlanned(key){
+    return TRIP_DAYS.reduce(function(s,d){ return s + d.plan[key]; }, 0);
+  }
+  function catGastoAteAgora(key){
+    return TRIP_DAYS.reduce(function(s,d){
+      return d.date <= state.hoje ? s + getGasto(d.date, key) : s;
+    }, 0);
+  }
+  function diasRestantes(){
+    return TRIP_DAYS.reduce(function(s,d){ return d.date > state.hoje ? s+1 : s; }, 0);
+  }
+  function totalGastoAteAgora(){
+    return CATEGORIES.reduce(function(s,c){ return s + catGastoAteAgora(c.key); }, 0);
+  }
+  function diaTotalReal(date){
+    return CATEGORIES.reduce(function(s,c){ return s + getGasto(date, c.key); }, 0);
+  }
+  function diaTotalPlanejado(day){
+    return CATEGORIES.reduce(function(s,c){ return s + day.plan[c.key]; }, 0);
+  }
+  function fmt(n){
+    var v = Math.round(n || 0);
+    var sign = v < 0 ? '-' : '';
+    return sign + '$' + Math.abs(v).toLocaleString('en-US');
+  }
+  function dmy(d){
+    var p = d.split('-');
+    return p[2] + '/' + p[1];
+  }
+
+  /* ---------------- Persistência ---------------- */
+  var saveTimer = null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 450);
+  }
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({hoje: state.hoje, gastos: state.gastos}));
+      showToast('Salvo', 'ok');
+    }catch(e){
+      showToast('Não foi possível salvar agora', 'err');
+    }
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed.hoje) state.hoje = parsed.hoje;
+        if(parsed.gastos) state.gastos = parsed.gastos;
+      }
+    }catch(e){ /* sem dados salvos ainda, ou storage bloqueado */ }
+    renderAll();
+  }
+
+  var toastTimer = null;
+  function showToast(msg, kind){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1500);
+  }
+
+  /* ---------------- Render: Hoje pills ---------------- */
+  function renderHojePills(){
+    var html = TRIP_DAYS.map(function(d){
+      var active = d.date === state.hoje;
+      var tagCls = d.tag === 'jogo' ? ' tag-jogo' : (d.tag === 'outlet' ? ' tag-outlet' : '');
+      return '<button class="pill' + (active ? ' active' : '') + tagCls + '" data-date="' + d.date + '">' +
+             '<span class="pd">' + d.dw + '</span><span class="pn num">' + dmy(d.date).split('/')[0] + '</span>' +
+             '</button>';
+    }).join('');
+    document.getElementById('hojePills').innerHTML = html;
+  }
+
+  /* ---------------- Render: Hero ring ---------------- */
+  function renderHero(){
+    var gasto = totalGastoAteAgora();
+    var saldo = DISPONIVEL_DIA_A_DIA - gasto;
+    var pct = Math.max(0, Math.min(1, gasto / DISPONIVEL_DIA_A_DIA));
+    var cx = 60, cy = 60, r = 50, rRing = 44;
+
+    var rays = '';
+    var rayCount = 16;
+    for(var i=0;i<rayCount;i++){
+      var ang = (i / rayCount) * Math.PI * 2;
+      var x1 = cx + Math.cos(ang) * (r + 2);
+      var y1 = cy + Math.sin(ang) * (r + 2);
+      var x2 = cx + Math.cos(ang) * (r + 9);
+      var y2 = cy + Math.sin(ang) * (r + 9);
+      rays += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="rgba(242,193,78,0.35)" stroke-width="2" stroke-linecap="round"/>';
+    }
+
+    var circumference = 2 * Math.PI * rRing;
+    var offset = circumference * (1 - pct);
+
+    var svg =
+      '<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#FF6F59"/><stop offset="100%" stop-color="#F2C14E"/>' +
+      '</linearGradient></defs>' +
+      rays +
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+rRing+'" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>' +
+      '<circle cx="'+cx+'" cy="'+cy+'" r="'+rRing+'" fill="none" stroke="url(#ringGrad)" stroke-width="9" ' +
+      'stroke-linecap="round" stroke-dasharray="'+circumference.toFixed(1)+'" stroke-dashoffset="'+offset.toFixed(1)+'" ' +
+      'transform="rotate(-90 '+cx+' '+cy+')"/>';
+
+    document.getElementById('heroRing').innerHTML = svg;
+    document.getElementById('heroAmt').textContent = fmt(saldo);
+    document.getElementById('heroSub').innerHTML =
+      '<b>' + fmt(gasto) + '</b> gastos de <b>' + fmt(DISPONIVEL_DIA_A_DIA) + '</b> para o dia a dia ' +
+      '&middot; ' + diasRestantes() + ' dia(s) restante(s) &middot; reserva de ' + fmt(RESERVA) + ' separada';
+  }
+
+  /* ---------------- Render: categorias ---------------- */
+  function renderCategorias(){
+    var html = CATEGORIES.map(function(c){
+      var orc = catPlanned(c.key);
+      var gasto = catGastoAteAgora(c.key);
+      var saldo = orc - gasto;
+      var dr = diasRestantes();
+      var media = dr === 0 ? null : saldo / dr;
+      var pct = orc > 0 ? Math.min(1, gasto / orc) : 0;
+      var over = gasto > orc;
+      return (
+        '<div class="cat-card">' +
+          '<div class="cat-head">' +
+            '<div class="cat-name"><span class="dot" style="background:'+c.color+'"></span>'+c.label+'</div>' +
+            '<div class="cat-frac">' + fmt(gasto) + ' / ' + fmt(orc) + '</div>' +
+          '</div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:'+(pct*100).toFixed(0)+'%; background:'+c.color+'"></div></div>' +
+          '<div class="cat-stats">' +
+            '<div class="cat-stat"><div class="v num">'+fmt(saldo)+'</div><div class="k">Saldo</div></div>' +
+            '<div class="cat-stat"><div class="v num">'+dr+'</div><div class="k">Dias rest.</div></div>' +
+            '<div class="cat-stat"><div class="v num">'+(media===null?'—':fmt(media))+'</div><div class="k">Por dia</div></div>' +
+          '</div>' +
+          (over ? '<div class="over-flag">Acima do orçamento em ' + fmt(gasto-orc) + '</div>' : '') +
+        '</div>'
+      );
+    }).join('');
+    document.getElementById('catList').innerHTML = html;
+  }
+
+  /* ---------------- Render: dias (lista) ---------------- */
+  function dayCardHTML(day){
+    var isToday = day.date === state.hoje;
+    var isExp = !!state.expanded[day.date];
+    var real = diaTotalReal(day.date);
+    var planned = diaTotalPlanejado(day);
+    var diff = real - planned;
+    var diffColor = diff > 0 ? 'var(--negative)' : (diff < 0 ? 'var(--positive)' : 'var(--text-dim)');
+    var tagHtml = day.tag === 'jogo' ? '<div class="day-tag jogo">⚽ Jogo do Brasil</div>'
+                : day.tag === 'outlet' ? '<div class="day-tag outlet">🛍️ Outlet</div>' : '';
+
+    var rows = CATEGORIES.map(function(c){
+      var val = getGasto(day.date, c.key);
+      return (
+        '<div class="input-row">' +
+          '<div class="input-label"><span class="dot" style="background:'+c.color+'"></span>' +
+            '<span>'+c.label+'<span class="plan-hint">planejado '+fmt(day.plan[c.key])+'</span></span>' +
+          '</div>' +
+          '<input class="amt-input" type="number" inputmode="decimal" min="0" step="1" ' +
+          'value="'+(val || '')+'" placeholder="0" data-date="'+day.date+'" data-cat="'+c.key+'">' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="day-card' + (isToday ? ' is-today' : '') + (isExp ? ' expanded' : '') + '" data-day="'+day.date+'">' +
+        '<div class="day-head" data-toggle="'+day.date+'">' +
+          '<div class="day-date"><div class="dn num">'+dmy(day.date).split('/')[0]+'</div><div class="dw">'+day.dw+'</div></div>' +
+          '<div class="day-info"><div class="day-note">'+day.note+'</div>'+tagHtml+'</div>' +
+          '<div class="day-tail"><div class="tot num">'+fmt(real)+'</div>' +
+            '<div class="diff num" style="color:'+diffColor+'">'+(diff===0?'no plano':(diff>0?'+'+fmt(diff):fmt(diff)))+'</div>' +
+          '</div>' +
+          '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+        '</div>' +
+        '<div class="day-body">' + rows +
+          '<div class="day-footer"><span>Planejado: <b>'+fmt(planned)+'</b></span><span>Real: <b>'+fmt(real)+'</b></span></div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderDias(){
+    document.getElementById('dayList').innerHTML = TRIP_DAYS.map(dayCardHTML).join('');
+  }
+
+  function renderAll(){
+    renderHojePills();
+    renderHero();
+    renderCategorias();
+    renderDias();
+  }
+
+  /* ---------------- Eventos ---------------- */
+  document.getElementById('hojePills').addEventListener('click', function(e){
+    var btn = e.target.closest('.pill');
+    if(!btn) return;
+    state.hoje = btn.dataset.date;
+    state.expanded = {};
+    state.expanded[state.hoje] = true;
+    renderAll();
+    scheduleSave();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+      state.activeTab = btn.dataset.tab;
+    });
+  });
+
+  document.getElementById('dayList').addEventListener('click', function(e){
+    var head = e.target.closest('[data-toggle]');
+    if(!head) return;
+    var d = head.dataset.toggle;
+    state.expanded[d] = !state.expanded[d];
+    renderDias();
+  });
+
+  document.getElementById('dayList').addEventListener('input', function(e){
+    var inp = e.target;
+    if(!inp.matches('input[data-cat]')) return;
+    var val = parseFloat(inp.value);
+    if(isNaN(val) || val < 0) val = 0;
+    setGasto(inp.dataset.date, inp.dataset.cat, val);
+
+    // Atualiza só os números deste card e o card seguinte fica consistente no próximo render completo
+    var card = inp.closest('.day-card');
+    var date = card.dataset.day;
+    var day = TRIP_DAYS.filter(function(d){ return d.date === date; })[0];
+    var real = diaTotalReal(date);
+    var planned = diaTotalPlanejado(day);
+    var diff = real - planned;
+    var diffColor = diff > 0 ? 'var(--negative)' : (diff < 0 ? 'var(--positive)' : 'var(--text-dim)');
+    card.querySelector('.tot').textContent = fmt(real);
+    var diffEl = card.querySelector('.diff');
+    diffEl.textContent = diff===0?'no plano':(diff>0?'+'+fmt(diff):fmt(diff));
+    diffEl.style.color = diffColor;
+    var footerSpans = card.querySelectorAll('.day-footer b');
+    if(footerSpans[1]) footerSpans[1].textContent = fmt(real);
+
+    // Resumo é recalculado por completo (não está visível durante a digitação, então é seguro)
+    renderHero();
+    renderCategorias();
+    scheduleSave();
+  });
+
+  document.getElementById('infoBtn').addEventListener('click', function(){
+    document.getElementById('modalBackdrop').classList.add('show');
+  });
+  document.getElementById('closeModal').addEventListener('click', function(){
+    document.getElementById('modalBackdrop').classList.remove('show');
+  });
+  document.getElementById('modalBackdrop').addEventListener('click', function(e){
+    if(e.target.id === 'modalBackdrop') e.currentTarget.classList.remove('show');
+  });
+
+  loadState();
+})();
+</script>
+</body>
+</html>
